@@ -1,0 +1,9 @@
+[package]
+name = "eip55-checksummer"
+version = "0.1.0"
+edition = "2021"
+authors = ["Diogo Molina"]
+description = "EIP-55 mixed-case checksum encoder for hex addresses"
+license = "MIT"
+
+[dependencies]
