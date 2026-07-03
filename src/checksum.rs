@@ -70,3 +70,67 @@ pub fn is_checksummed(input: &str) -> Result<bool, AddressError> {
     let trimmed = input.trim();
     Ok(trimmed == checksum(trimmed)?)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{checksum, is_checksummed, normalize, AddressError};
+
+    const VECTORS: [(&str, &str); 4] = [
+        (
+            "0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed",
+            "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
+        ),
+        (
+            "0xfb6916095ca1df60bb79ce92ce3ea74c37c5d359",
+            "0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359",
+        ),
+        (
+            "0xdbf03b407c01e7cd3cbea99509d93f8dddc8c6fb",
+            "0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB",
+        ),
+        (
+            "0xd1220a0cf47c7b9be7a2e6ba89f429762e7b9adb",
+            "0xD1220A0cf47c7B9Be7A2E6BA89F429762e7b9aDb",
+        ),
+    ];
+
+    #[test]
+    fn matches_published_vectors() {
+        for (lower, mixed) in VECTORS {
+            assert_eq!(checksum(lower).unwrap(), mixed);
+        }
+    }
+
+    #[test]
+    fn accepts_missing_prefix() {
+        let out = checksum("fb6916095ca1df60bb79ce92ce3ea74c37c5d359").unwrap();
+        assert_eq!(out, "0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359");
+    }
+
+    #[test]
+    fn normalizes_mixed_case_input() {
+        let mixed = "0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359";
+        assert_eq!(
+            normalize(mixed).unwrap(),
+            "fb6916095ca1df60bb79ce92ce3ea74c37c5d359"
+        );
+        assert!(is_checksummed(mixed).unwrap());
+    }
+
+    #[test]
+    fn all_lowercase_is_not_checksummed() {
+        let flat = "0xfb6916095ca1df60bb79ce92ce3ea74c37c5d359";
+        assert!(!is_checksummed(flat).unwrap());
+    }
+
+    #[test]
+    fn rejects_short_bodies() {
+        assert_eq!(normalize("0xabc"), Err(AddressError::BadLength(3)));
+    }
+
+    #[test]
+    fn rejects_non_hex_characters() {
+        let bad = "0xfb6916095ca1df60bb79ce92ce3ea74c37c5d35z";
+        assert_eq!(normalize(bad), Err(AddressError::BadCharacter('z')));
+    }
+}
