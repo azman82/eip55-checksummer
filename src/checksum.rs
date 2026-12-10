@@ -133,4 +133,23 @@ mod tests {
         let bad = "0xfb6916095ca1df60bb79ce92ce3ea74c37c5d35z";
         assert_eq!(normalize(bad), Err(AddressError::BadCharacter('z')));
     }
+
+    #[test]
+    fn error_messages_stay_readable() {
+        assert_eq!(AddressError::Empty.to_string(), "address is empty");
+        assert_eq!(
+            AddressError::BadLength(7).to_string(),
+            "expected 40 hex digits, found 7"
+        );
+        assert_eq!(
+            AddressError::BadCharacter('q').to_string(),
+            "not a hex digit: 'q'"
+        );
+    }
+
+    #[test]
+    fn prefixless_input_never_verifies() {
+        let bare = "fB6916095ca1df60bB79Ce92cE3Ea74c37c5d359";
+        assert!(!is_checksummed(bare).unwrap());
+    }
 }
