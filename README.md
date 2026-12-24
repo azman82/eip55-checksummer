@@ -36,9 +36,11 @@ ok 0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359
 
 ## Caveats
 
-Only the casing is covered: there is no EIP-1191 chain id variant and no
-validation of transaction payloads. The digest comparison is not constant time,
-which is fine for public addresses and wrong for anything secret.
+The hash is Ethereum's Keccak-256, not SHA3-256: the padding byte differs, so a
+SHA3 library will produce a different digest for the same address and the
+checksum will not match. Only the casing is covered, so there is no EIP-1191
+chain id variant and no validation of transaction payloads. The comparison is
+not constant time, which is fine for public addresses and wrong for secrets.
 
 ## Tests
 
